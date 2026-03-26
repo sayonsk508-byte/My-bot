@@ -1,0 +1,75 @@
+import google.generativeai as genai
+import subprocess
+import os
+
+# ==========================================
+# 1. SETUP THE "BRAIN" (World & Math Knowledge)
+# ==========================================
+# Replace 'YOUR_API_KEY' with your actual Google Gemini API key
+API_KEY = "YOUR_API_KEY"
+genai.configure(api_key=API_KEY)
+
+# We use gemini-1.5-flash as it is fast and capable
+model = genai.GenerativeModel('gemini-1.5-flash')
+
+def ask_brain(prompt):
+    """Sends questions to the AI for world knowledge and math."""
+    try:
+        response = model.generate_content(prompt)
+        return response.text
+    except Exception as e:
+        return f"Brain Error: {e}"
+
+# ==========================================
+# 2. SETUP THE "HANDS" (Device Control)
+# ==========================================
+def control_device(command):
+    """Executes basic commands on your Windows/Mac/Linux machine."""
+    command = command.lower()
+    
+    try:
+        # Example for Windows (modify for Mac: use "open -a Calculator" etc.)
+        if "open notepad" in command:
+            subprocess.Popen("notepad.exe")
+            return "Opening Notepad right away!"
+            
+        elif "open calculator" in command:
+            subprocess.Popen("calc.exe")
+            return "Opening Calculator!"
+            
+        elif "system info" in command:
+            # Runs a command prompt command and reads the output
+            return os.popen("systeminfo | findstr /B /C:\"OS Name\" /C:\"OS Version\"").read()
+            
+        else:
+            return "I don't have permission or instructions for that device command yet."
+    except Exception as e:
+        return f"Failed to execute command: {e}"
+
+# ==========================================
+# 3. MAIN LOOP (The AI's "Ears and Mouth")
+# ==========================================
+print("=== Your Personal AI is Online ===")
+print("Type 'quit' to exit.")
+print("To control your computer, start your sentence with 'device:' (e.g., 'device: open notepad')")
+print("-" * 50)
+
+while True:
+    user_input = input("\nYou: ")
+    
+    if user_input.lower() in ['quit', 'exit', 'stop']:
+        print("AI: Shutting down. Goodbye!")
+        break
+        
+    # Check if the user wants to control the device
+    if user_input.lower().startswith("device:"):
+        action = user_input.replace("device:", "").strip()
+        response = control_device(action)
+        print(f"AI: {response}")
+        
+    # Otherwise, ask the AI for knowledge/math
+    else:
+        print("AI is thinking...")
+        response = ask_brain(user_input)
+        print(f"\nAI:\n{response}")
+        
